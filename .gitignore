@@ -1,0 +1,15 @@
+.vs/
+/Desarrollo_1_Engine/bin/
+/Desarrollo_1_Engine/obj/
+/Desarrollo_1_Engine/GraphicsEngine/Debug/
+/Desarrollo_1_Engine/GraphicsEngine/Release/
+/Desarrollo_1_Engine/GraphicsEngine/x64/
+/Desarrollo_1_Engine/Game/Debug/
+/Desarrollo_1_Engine/Game/Release/
+/Desarrollo_1_Engine/Game/x64/
+*.user
+*.ilk
+*.idb
+*.ipch
+*.VC.db
+*.VC.opendb
