@@ -1,5 +1,6 @@
 #include "GraphicsEngine/BaseGame.h"
 #include "GraphicsEngine/Animation.h"
+#include "GraphicsEngine/TileMap.h"
 
 class Game : public BaseGame
 {
@@ -23,6 +24,8 @@ private:
 	Animation* idleUpAnim;
 	Animation* idleLeftAnim;
 	Animation* idleDownAnim;
+
+	TileMap* map;
 
 public:
 	Game();

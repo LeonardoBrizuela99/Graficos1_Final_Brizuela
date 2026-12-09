@@ -10,6 +10,7 @@ Game::Game()
 	rightAnim = nullptr;
 	upAnim = nullptr;
 	idleUpAnim = nullptr;
+	map = nullptr;
 
 	/*shape = Shape(ShapeType::Triangle);
 	squareAuto = Shape(ShapeType::Square);*/
@@ -70,6 +71,17 @@ void Game::Start()
 	link.SetAnimation(idleDownAnim);
 	link.SetPosition(1.05f, 0.0f, -1.0f);
 	//link.Scale(1.0f, 1.0f, 1.0f);
+
+	map = new TileMap("Res/Sprites/atlas.png", 32, 32);
+	map->SliceAtlas();
+	int level[] = {
+		 0,  1,  1,  1,  1,  1,  1,  2,
+		 8,  9,  9,  9,  9,  9,  9, 10,
+		 8,  9,  9, -1, -1,  9,  9, 10,
+		 8,  9,  9,  9,  9,  9,  9, 10,
+		16, 17, 17, 17, 17, 17, 17, 18
+	};
+	map->SetMap(level, 8, 5, 1.0f, -4.0f, 2.5f);
 
 }
 
@@ -157,9 +169,11 @@ void Game::Update()
 
 	//link.Rotate(0, 0, a);
 
+	map->Draw();
+
 	test.Draw();
 	padoru.Draw();
-	
+
 	link.CheckCollisionAABB(padoru);
 	link.Update();
 	link.Draw();
@@ -186,4 +200,5 @@ void Game::Delete()
 	if (idleUpAnim) delete idleUpAnim;
 	if (idleLeftAnim) delete idleLeftAnim;
 	if (idleDownAnim) delete idleDownAnim;
+	if (map) delete map;
 }
