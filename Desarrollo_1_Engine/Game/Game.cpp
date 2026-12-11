@@ -72,20 +72,37 @@ void Game::Start()
 	link.SetPosition(1.05f, 0.0f, -1.0f);
 	//link.Scale(1.0f, 1.0f, 1.0f);
 
-	map = new TileMap("Res/Sprites/atlas.png", 32, 32);
-	map->SliceAtlas();
-	int level[] = {
+	//tilemap con recorte automatico
+	///map = new TileMap("Res/Sprites/atlas.png", 32, 32);
+	//map->SliceAtlas();
+	/*int level[] = {
 		 0,  1,  1,  1,  1,  1,  1,  2,
 		 8,  9,  9,  9,  9,  9,  9, 10,
-		 8,  9,  9, -1, -1,  9,  9, 10,
+		 8,  9,  9, 13, -1,  9,  9, 10,
 		 8,  9,  9,  9,  9,  9,  9, 10,
 		16, 17, 17, 17, 17, 17, 17, 18
-	};
+	};*/
+	//map->SetMap(level, 8, 5, 1.0f, -4.0f, 2.5f);
+
+	//tilemap seleccionando cada partes especificas del png 
+	map = new TileMap("Res/Sprites/atlas_pueblo.png", 32, 32);
+	map->AddTile(0, 0, 204, 204, 2048, 2048);       //0 tile de madera
+	map->AddTile(810, 10, 180, 180, 2048, 2048);    //1 tile de pasto
+	map->AddTile(1650, 10, 200, 200, 2048, 2048);   //2 tile de piedra
+	map->AddTile(1440, 0, 195, 195, 2048, 2048);    //3 tile de camino
+	map->AddTile(1040, 620, 180, 180, 2048, 2048);  //4 tile de ladrillo
+
+	int level[] = {
+		2, 2, 2, 2, 2, 2, 2, 2,
+		2, 1, 1, 3, 3, 1, 1, 2,
+		2, 1, 0, 0, 0, 4, 1, 2,
+		2, 1, 1, 3, 3, 1, 1, 2,
+		2, 4, 4, 4, 4, 4, 4, 2 };
 	map->SetMap(level, 8, 5, 1.0f, -4.0f, 2.5f);
 
 }
 
-float rotation = 1.0f;
+float rotation = 0.0f;
 float cameraX = 0.1f;
 float cameraY = 0.1f;
 float cameraZ = 8.0f;
@@ -96,7 +113,7 @@ float testX = -0.5f;
 
 void Game::Update()
 {
-	rotation += 0.001;
+	//rotation += 0.001;
 	////shape.Rotate(0, 0, a);
 	///*shape.Scale(0.1 + a, 1, 1);
 	//shape.SetPosition(-1 + a, 0, 0);
@@ -147,7 +164,7 @@ void Game::Update()
 	{
 		linkState = Sup;
 		link.SetAnimation(upAnim);
-		link.SetPosition(link.GetPositionX(), link.GetPositionY() + 0.001f, link.GetPositionZ());
+		link.SetPosition(link.GetPositionX(), link.GetPositionY() + 0.01f, link.GetPositionZ());
 	}
 	else if (linkState == Sup)
 	{
