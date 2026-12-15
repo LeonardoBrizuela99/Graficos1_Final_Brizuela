@@ -69,7 +69,7 @@ void Game::Start()
 	idleDownAnim->AddFrame(2, 723, 96, 102, 961, 831, 0.007, 3);
 
 	link.SetAnimation(idleDownAnim);
-	link.SetPosition(1.05f, 0.0f, -1.0f);
+	link.SetPosition(0.5f, 0.0f, -1.0f);   //arranca sobre la madera, que es caminable
 	//link.Scale(1.0f, 1.0f, 1.0f);
 
 	//tilemap con recorte automatico
@@ -84,21 +84,25 @@ void Game::Start()
 	};*/
 	//map->SetMap(level, 8, 5, 1.0f, -4.0f, 2.5f);
 
-	//tilemap seleccionando cada partes especificas del png 
+	//tilemap seleccionando cada partes especificas del png
 	map = new TileMap("Res/Sprites/atlas_pueblo.png", 32, 32);
-	map->AddTile(0, 0, 204, 204, 2048, 2048);       //0 tile de madera
-	map->AddTile(810, 10, 180, 180, 2048, 2048);    //1 tile de pasto
-	map->AddTile(1650, 10, 200, 200, 2048, 2048);   //2 tile de piedra
-	map->AddTile(1440, 0, 195, 195, 2048, 2048);    //3 tile de camino
-	map->AddTile(1040, 620, 180, 180, 2048, 2048);  //4 tile de ladrillo
+	map->AddTile(0, 0, 204, 204, 2048, 2048);       //0 madera
+	map->AddTile(810, 10, 180, 180, 2048, 2048);    //1 pasto
+	map->AddTile(1650, 10, 200, 200, 2048, 2048);   //2 piedra
+	map->AddTile(1440, 0, 195, 195, 2048, 2048);    //3 camino
+	map->AddTile(1040, 620, 180, 180, 2048, 2048);  //4 ladrillo
 
 	int level[] = {
 		2, 2, 2, 2, 2, 2, 2, 2,
 		2, 1, 1, 3, 3, 1, 1, 2,
-		2, 1, 0, 0, 0, 4, 1, 2,
+		2, 1, 0, 0, 0, 0, 1, 2,
 		2, 1, 1, 3, 3, 1, 1, 2,
 		2, 4, 4, 4, 4, 4, 4, 2 };
 	map->SetMap(level, 8, 5, 1.0f, -4.0f, 2.5f);
+
+	//tiles que no se pueden pisar
+	map->SetWalkable(2, false);   //piedra
+	map->SetWalkable(4, false);   //ladrillo
 
 }
 
@@ -138,11 +142,15 @@ void Game::Update()
 
 	link.Rotate(0, 0, rotation);
 
+	//guardamos donde estaba el player(en este caso link) antes de moverse
+	float prevX = link.GetPositionX();
+	float prevY = link.GetPositionY();
+
 	if (GetKey(KEYCODE_A))
 	{
 		linkState = Sleft;
 		link.SetAnimation(leftAnim);
-		link.SetPosition(link.GetPositionX() - 0.01f, link.GetPositionY(), link.GetPositionZ());
+		link.SetPosition(link.GetPositionX() - 0.001f, link.GetPositionY(), link.GetPositionZ());
 	}
 	else if (linkState == Sleft)
 	{
@@ -153,7 +161,7 @@ void Game::Update()
 	{
 		linkState = Sright;
 		link.SetAnimation(rightAnim);
-		link.SetPosition(link.GetPositionX() + 0.01f, link.GetPositionY(), link.GetPositionZ());
+		link.SetPosition(link.GetPositionX() + 0.001f, link.GetPositionY(), link.GetPositionZ());
 	}
 	else if (linkState == Sright)
 	{
@@ -164,7 +172,7 @@ void Game::Update()
 	{
 		linkState = Sup;
 		link.SetAnimation(upAnim);
-		link.SetPosition(link.GetPositionX(), link.GetPositionY() + 0.01f, link.GetPositionZ());
+		link.SetPosition(link.GetPositionX(), link.GetPositionY() + 0.001f, link.GetPositionZ());
 	}
 	else if (linkState == Sup)
 	{
@@ -175,12 +183,16 @@ void Game::Update()
 	{
 		linkState = Sdown;
 		link.SetAnimation(downAnim);
-		link.SetPosition(link.GetPositionX(), link.GetPositionY() - 0.01f, link.GetPositionZ());
+		link.SetPosition(link.GetPositionX(), link.GetPositionY() - 0.001f, link.GetPositionZ());
 	}
 	else if (linkState == Sdown)
 	{
 		link.SetAnimation(idleDownAnim);
 	}
+
+	//si el player pisa un tile que no es caminable, vuelve a donde estaba
+	if (map->CheckCollision(link.GetPositionX(), link.GetPositionY(), 0.8f, 0.8f))
+		link.SetPosition(prevX, prevY, link.GetPositionZ());
 
 	test.SetPosition(testX, 0.0f, -1.0f);
 

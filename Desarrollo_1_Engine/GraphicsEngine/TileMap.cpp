@@ -2,6 +2,7 @@
 #include "TextureImporter.h"
 #include "GL/glew.h"
 #include <iostream>
+#include <cmath>
 using namespace std;
 
 TileMap::TileMap(const char* atlasPath, int tileWidthPx, int tileHeightPx)
@@ -40,6 +41,7 @@ TileMap::~TileMap()
 {
 	myTiles.clear();
 	tileSet.clear();
+	walkableIds.clear();
 }
 
 int TileMap::AddTile(float xTile, float yTile, float widthTile, float heightTile, float textureWidth, float textureHeight)
@@ -61,6 +63,7 @@ int TileMap::AddTile(float xTile, float yTile, float widthTile, float heightTile
 	frame.coords[3].V = vTop;
 
 	tileSet.push_back(frame);
+	walkableIds.push_back(true);
 	return static_cast<int>(tileSet.size()) - 1;
 }
 
@@ -122,6 +125,7 @@ void TileMap::SetTile(int column, int row, int tileId)
 	}
 
 	tile->id = tileId;
+	tile->SetWalkable(walkableIds[tileId]);
 	tile->SetFrame(tileSet[tileId]);
 }
 
@@ -144,4 +148,52 @@ void TileMap::Draw()
 		if (myTiles[i].id >= 0)
 			myTiles[i].Draw();
 	}
+}
+
+void TileMap::SetWalkable(int tileId, bool walkable)
+{
+	if (tileId < 0 || tileId >= static_cast<int>(walkableIds.size()))
+		return;
+
+	walkableIds[tileId] = walkable;
+
+	for (size_t i = 0; i < myTiles.size(); i++)
+	{
+		if (myTiles[i].id == tileId)
+			myTiles[i].SetWalkable(walkable);
+	}
+}
+
+bool TileMap::CheckCollision(float x, float y, float width, float height)
+{
+	if (mapColumns <= 0 || mapRows <= 0)
+		return false;
+
+	int leftTile = static_cast<int>(floor((x - width * 0.5f - mapOriginX) / mapTileSize));
+	int rightTile = static_cast<int>(floor((x + width * 0.5f - mapOriginX) / mapTileSize));
+	int topTile = static_cast<int>(floor((mapOriginY - (y + height * 0.5f)) / mapTileSize));
+	int bottomTile = static_cast<int>(floor((mapOriginY - (y - height * 0.5f)) / mapTileSize));
+
+	if (rightTile < 0 || leftTile >= mapColumns || bottomTile < 0 || topTile >= mapRows)
+		return false;
+
+	if (leftTile < 0)
+		leftTile = 0;
+	if (rightTile >= mapColumns)
+		rightTile = mapColumns - 1;
+	if (topTile < 0)
+		topTile = 0;
+	if (bottomTile >= mapRows)
+		bottomTile = mapRows - 1;
+
+	for (int row = topTile; row <= bottomTile; row++)
+	{
+		for (int column = leftTile; column <= rightTile; column++)
+		{
+			Tile* tile = GetTile(column, row);
+			if (tile != nullptr && tile->id >= 0 && !tile->IsWalkable())
+				return true;
+		}
+	}
+	return false;
 }

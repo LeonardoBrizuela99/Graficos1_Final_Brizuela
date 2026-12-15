@@ -15,7 +15,10 @@ public:
         float u2, float v2, float u3, float v3);
     void SetFrame(const Frame& frame);
     void Draw();
+    void SetWalkable(bool value);
+    bool IsWalkable();
     int id;
+    bool walkable;
 
 private:
     static const int vertexLength = 36;

@@ -19,10 +19,14 @@ public:
 	void SetTile(int column, int row, int tileId);
 	Tile* GetTile(int column, int row);
 
+	void SetWalkable(int tileId, bool walkable);
+	bool CheckCollision(float x, float y, float width, float height);
+
 	void Draw();
 
 	std::vector<Frame> tileSet;
 	std::vector<Tile> myTiles;
+	std::vector<bool> walkableIds;
 
 private:
 	unsigned int texture;

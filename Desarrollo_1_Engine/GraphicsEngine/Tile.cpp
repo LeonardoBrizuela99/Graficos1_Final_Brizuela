@@ -4,6 +4,7 @@
 Tile::Tile() : Entity2D()
 {
 	id = -1;
+	walkable = true;
 	texture = 0;
 	alpha = false;
 }
@@ -11,6 +12,7 @@ Tile::Tile() : Entity2D()
 Tile::Tile(unsigned int textureId, bool hasAlpha) : Entity2D()
 {
 	id = -1;
+	walkable = true;
 	texture = textureId;
 	alpha = hasAlpha;
 }
@@ -52,4 +54,14 @@ void Tile::Draw()
 {
 	TextureImporter::BindTexture(texture);
 	renderer->SpriteDraw(vertexTile, vertexLength, index, indexLength, model, alpha);
+}
+
+void Tile::SetWalkable(bool value)
+{
+	walkable = value;
+}
+
+bool Tile::IsWalkable()
+{
+	return walkable;
 }
