@@ -3,6 +3,7 @@
 #include "GLFW/glfw3.h"
 
 
+
 BaseGame::BaseGame()
 {
 	window = new Window();
@@ -77,6 +78,7 @@ void BaseGame::UpdateEngine()
 	Start();
 	while (Running())
 	{
+		Timer::Update(glfwGetTime());
 		UpdateBegin();
 		Update();
 		UpdateEnd();
