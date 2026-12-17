@@ -2,7 +2,7 @@
 
 const char* atlas = "Res/Sprites/battlecity.png";
 const float playerSpeed = 1.5f;
-
+const float attackSpeed = 5.0f;
 
 const int mapW = 13;
 const int mapH = 7;
@@ -20,7 +20,15 @@ Game::Game()
 	downAnim = nullptr;
 	leftAnim = nullptr;
 	rightAnim = nullptr;
+	attackAnim = nullptr;
+	dirX = 1;
+	dirY = 0;
+	attackActive = false;
+	attackDirX = 0;
+	attackDirY = 0;
+	actionWasDown = false;
 }
+
 void Game::Play()
 {
 	EngineInit(800, 600, "Battle City");
@@ -29,7 +37,6 @@ void Game::Play()
 
 void Game::Start()
 {
-
 	map = new TileMap(atlas, 16, 16);
 	map->AddTile(336, 0, 16, 16, 400, 256);
 	map->AddTile(256, 16, 16, 16, 400, 256);
@@ -45,6 +52,7 @@ void Game::Start()
 	map->SetMap(level, mapW, mapH, tile, mapX, mapY);
 
 	map->SetWalkable(SOLID, false);
+
 	player = Sprite(atlas);
 
 	upAnim = new Animation();
@@ -59,6 +67,12 @@ void Game::Start()
 	player.SetAnimation(rightAnim);
 	player.Scale(tile, tile, 1.0f);
 	player.SetPosition(-1.0f, 0.0f, 0.0f);
+
+	attack = Sprite(atlas);
+	attackAnim = new Animation();
+	attackAnim->AddFrame(323, 150, 3, 4, 400, 256, 0.001f, 1);
+	attack.SetAnimation(attackAnim);
+	attack.Scale(0.1f, 0.13f, 1.0f);
 }
 
 void Game::Update()
@@ -69,24 +83,31 @@ void Game::Update()
 	float prevY = player.GetPositionY();
 	float move = playerSpeed * Timer::GetDeltaTime();
 
-
 	if (GetKey(KEYCODE_W))
 	{
+		dirX = 0;
+		dirY = 1;
 		player.SetAnimation(upAnim);
 		player.SetPosition(prevX, prevY + move, 0.0f);
 	}
 	else if (GetKey(KEYCODE_S))
 	{
+		dirX = 0;
+		dirY = -1;
 		player.SetAnimation(downAnim);
 		player.SetPosition(prevX, prevY - move, 0.0f);
 	}
 	else if (GetKey(KEYCODE_A))
 	{
+		dirX = -1;
+		dirY = 0;
 		player.SetAnimation(leftAnim);
 		player.SetPosition(prevX - move, prevY, 0.0f);
 	}
 	else if (GetKey(KEYCODE_D))
 	{
+		dirX = 1;
+		dirY = 0;
 		player.SetAnimation(rightAnim);
 		player.SetPosition(prevX + move, prevY, 0.0f);
 	}
@@ -96,10 +117,37 @@ void Game::Update()
 		player.SetPosition(prevX, prevY, 0.0f);
 	}
 
+	bool actionDown = GetKey(32);
+	if (actionDown && !actionWasDown && !attackActive)
+	{
+		attackActive = true;
+		attackDirX = dirX;
+		attackDirY = dirY;
+		attack.SetPosition(player.GetPositionX(), player.GetPositionY(), 0.0f);
+	}
+	actionWasDown = actionDown;
+
+	if (attackActive)
+	{
+		float ax = attack.GetPositionX() + attackDirX * attackSpeed * Timer::GetDeltaTime();
+		float ay = attack.GetPositionY() + attackDirY * attackSpeed * Timer::GetDeltaTime();
+		attack.SetPosition(ax, ay, 0.0f);
+
+		if (map->CheckCollision(ax, ay, 0.1f, 0.1f))
+		{
+			attackActive = false;
+		}
+	}
+
 	player.Update();
 
-
 	map->Draw();
+
+	if (attackActive)
+	{
+		attack.Draw();
+	}
+
 	player.Draw();
 }
 
@@ -120,6 +168,10 @@ void Game::Delete()
 	if (rightAnim)
 	{
 		delete rightAnim;
+	}
+	if (attackAnim)
+	{
+		delete attackAnim;
 	}
 	if (map)
 	{

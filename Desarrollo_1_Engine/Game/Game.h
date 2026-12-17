@@ -1,6 +1,6 @@
 #include "GraphicsEngine/BaseGame.h"
 #include "GraphicsEngine/Animation.h"
-#include "GraphicsEngine/TileMap.h"  
+#include "GraphicsEngine/TileMap.h"
 
 class Game : public BaseGame
 {
@@ -12,6 +12,15 @@ private:
 	Animation* downAnim;
 	Animation* leftAnim;
 	Animation* rightAnim;
+	float dirX;
+	float dirY;
+
+	Sprite attack;
+	Animation* attackAnim;
+	bool attackActive;
+	float attackDirX;
+	float attackDirY;
+	bool actionWasDown;
 
 	void Start();
 	void Update();
