@@ -30,6 +30,9 @@ private:
 	Animation* explosionAnim;
 	float explosionTime;
 
+	bool finished;
+	bool won;
+
 	void Start();
 	void Update();
 	void Delete();

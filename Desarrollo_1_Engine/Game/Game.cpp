@@ -1,4 +1,5 @@
 #include "Game.h"
+#include <iostream>
 
 const char* atlas = "Res/Sprites/battlecity.png";
 const float playerSpeed = 1.5f;
@@ -34,6 +35,8 @@ Game::Game()
 	targetAlive = true;
 	explosionAnim = nullptr;
 	explosionTime = 0;
+	finished = false;
+	won = false;
 }
 
 void Game::Play()
@@ -146,96 +149,112 @@ void Game::Update()
 {
 	CameraMove(0.0f, 0.0f, 9.0f);
 
-	float prevX = player.GetPositionX();
-	float prevY = player.GetPositionY();
-	float move = playerSpeed * Timer::GetDeltaTime();
+	if (!finished)
+	{
+		float prevX = player.GetPositionX();
+		float prevY = player.GetPositionY();
+		float move = playerSpeed * Timer::GetDeltaTime();
 
-	if (GetKey(KEYCODE_W))
-	{
-		dirX = 0;
-		dirY = 1;
-		player.SetAnimation(upAnim);
-		player.SetPosition(prevX, prevY + move, 0.0f);
-	}
-	else if (GetKey(KEYCODE_S))
-	{
-		dirX = 0;
-		dirY = -1;
-		player.SetAnimation(downAnim);
-		player.SetPosition(prevX, prevY - move, 0.0f);
-	}
-	else if (GetKey(KEYCODE_A))
-	{
-		dirX = -1;
-		dirY = 0;
-		player.SetAnimation(leftAnim);
-		player.SetPosition(prevX - move, prevY, 0.0f);
-	}
-	else if (GetKey(KEYCODE_D))
-	{
-		dirX = 1;
-		dirY = 0;
-		player.SetAnimation(rightAnim);
-		player.SetPosition(prevX + move, prevY, 0.0f);
-	}
-
-	if (IsBlocked(player.GetPositionX(), player.GetPositionY()))
-	{
-		player.SetPosition(prevX, prevY, 0.0f);
-	}
-
-	bool actionDown = GetKey(32);
-	if (actionDown && !actionWasDown && !attackActive)
-	{
-		attackActive = true;
-		attackDirX = dirX;
-		attackDirY = dirY;
-		attack.SetPosition(player.GetPositionX(), player.GetPositionY(), 0.0f);
-	}
-	actionWasDown = actionDown;
-
-	if (attackActive)
-	{
-		float ax = attack.GetPositionX() + attackDirX * attackSpeed * Timer::GetDeltaTime();
-		float ay = attack.GetPositionY() + attackDirY * attackSpeed * Timer::GetDeltaTime();
-		attack.SetPosition(ax, ay, 0.0f);
-
-		int column = GetColumn(ax);
-		int row = GetRow(ay);
-		Tile* t = map->GetTile(column, row);
-
-		if (t == nullptr)
+		if (GetKey(KEYCODE_W))
 		{
-			attackActive = false;
+			dirX = 0;
+			dirY = 1;
+			player.SetAnimation(upAnim);
+			player.SetPosition(prevX, prevY + move, 0.0f);
 		}
-		else if (t->id == DESTROYABLE)
+		else if (GetKey(KEYCODE_S))
 		{
-			map->SetTile(column, row, FLOOR);
-			attackActive = false;
-			Explode(ax, ay);
+			dirX = 0;
+			dirY = -1;
+			player.SetAnimation(downAnim);
+			player.SetPosition(prevX, prevY - move, 0.0f);
 		}
-		else if (t->id == SOLID)
+		else if (GetKey(KEYCODE_A))
 		{
-			attackActive = false;
-			Explode(ax, ay);
+			dirX = -1;
+			dirY = 0;
+			player.SetAnimation(leftAnim);
+			player.SetPosition(prevX - move, prevY, 0.0f);
+		}
+		else if (GetKey(KEYCODE_D))
+		{
+			dirX = 1;
+			dirY = 0;
+			player.SetAnimation(rightAnim);
+			player.SetPosition(prevX + move, prevY, 0.0f);
 		}
 
-		float tx = target.GetPositionX();
-		float ty = target.GetPositionY();
-
-		if (attackActive && targetAlive &&
-			ax > tx - tile / 2 && ax < tx + tile / 2 &&
-			ay > ty - tile / 2 && ay < ty + tile / 2)
+		if (IsBlocked(player.GetPositionX(), player.GetPositionY()))
 		{
-			targetAlive = false;
-			attackActive = false;
-			Explode(tx, ty);
+			player.SetPosition(prevX, prevY, 0.0f);
 		}
-	}
 
-	if (targetAlive)
-	{
-		target.Update();
+		bool actionDown = GetKey(32);
+		if (actionDown && !actionWasDown && !attackActive)
+		{
+			attackActive = true;
+			attackDirX = dirX;
+			attackDirY = dirY;
+			attack.SetPosition(player.GetPositionX(), player.GetPositionY(), 0.0f);
+		}
+		actionWasDown = actionDown;
+
+		if (attackActive)
+		{
+			float ax = attack.GetPositionX() + attackDirX * attackSpeed * Timer::GetDeltaTime();
+			float ay = attack.GetPositionY() + attackDirY * attackSpeed * Timer::GetDeltaTime();
+			attack.SetPosition(ax, ay, 0.0f);
+
+			int column = GetColumn(ax);
+			int row = GetRow(ay);
+			Tile* t = map->GetTile(column, row);
+
+			if (t == nullptr)
+			{
+				attackActive = false;
+			}
+			else if (t->id == DESTROYABLE)
+			{
+				map->SetTile(column, row, FLOOR);
+				attackActive = false;
+				Explode(ax, ay);
+			}
+			else if (t->id == SOLID)
+			{
+				attackActive = false;
+				Explode(ax, ay);
+			}
+			else if (t->id == BASE)
+			{
+				attackActive = false;
+				finished = true;
+				won = false;
+				Explode(ax, ay);
+				std::cout << "GAME OVER" << std::endl;
+			}
+
+			float tx = target.GetPositionX();
+			float ty = target.GetPositionY();
+
+			if (attackActive && targetAlive &&
+				ax > tx - tile / 2 && ax < tx + tile / 2 &&
+				ay > ty - tile / 2 && ay < ty + tile / 2)
+			{
+				targetAlive = false;
+				attackActive = false;
+				finished = true;
+				won = true;
+				Explode(tx, ty);
+				std::cout << "YOU WON" << std::endl;
+			}
+		}
+
+		if (targetAlive)
+		{
+			target.Update();
+		}
+
+		player.Update();
 	}
 
 	if (explosionTime > 0)
@@ -243,8 +262,6 @@ void Game::Update()
 		explosion.Update();
 		explosionTime -= Timer::GetDeltaTime();
 	}
-
-	player.Update();
 
 	map->Draw();
 
