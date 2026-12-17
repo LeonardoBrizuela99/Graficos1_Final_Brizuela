@@ -7,7 +7,7 @@ const float attackSpeed = 5.0f;
 const int mapW = 13;
 const int mapH = 7;
 const float tile = 0.5f;
-const float mapX = -1.75f;
+const float mapX = -3.25f;
 const float mapY = 1.75f;
 
 const int FLOOR = 0;
@@ -27,6 +27,8 @@ Game::Game()
 	attackDirX = 0;
 	attackDirY = 0;
 	actionWasDown = false;
+	targetAnim = nullptr;
+	targetAlive = true;
 }
 
 void Game::Play()
@@ -73,6 +75,13 @@ void Game::Start()
 	attackAnim->AddFrame(323, 150, 3, 4, 400, 256, 0.001f, 1);
 	attack.SetAnimation(attackAnim);
 	attack.Scale(0.1f, 0.13f, 1.0f);
+
+	target = Sprite(atlas);
+	targetAnim = new Animation();
+	targetAnim->AddFrame(192, 240, 16, 16, 400, 256, 0.0002f, 2);
+	target.SetAnimation(targetAnim);
+	target.Scale(tile, tile, 1.0f);
+	target.SetPosition(2.0f, 0.0f, 0.0f);
 }
 
 void Game::Update()
@@ -137,11 +146,32 @@ void Game::Update()
 		{
 			attackActive = false;
 		}
+
+		float tx = target.GetPositionX();
+		float ty = target.GetPositionY();
+
+		if (attackActive && targetAlive &&
+			ax > tx - tile / 2 && ax < tx + tile / 2 &&
+			ay > ty - tile / 2 && ay < ty + tile / 2)
+		{
+			targetAlive = false;
+			attackActive = false;
+		}
+	}
+
+	if (targetAlive)
+	{
+		target.Update();
 	}
 
 	player.Update();
 
 	map->Draw();
+
+	if (targetAlive)
+	{
+		target.Draw();
+	}
 
 	if (attackActive)
 	{
@@ -172,6 +202,10 @@ void Game::Delete()
 	if (attackAnim)
 	{
 		delete attackAnim;
+	}
+	if (targetAnim)
+	{
+		delete targetAnim;
 	}
 	if (map)
 	{

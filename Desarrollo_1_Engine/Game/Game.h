@@ -22,6 +22,10 @@ private:
 	float attackDirY;
 	bool actionWasDown;
 
+	Sprite target;
+	Animation* targetAnim;
+	bool targetAlive;
+
 	void Start();
 	void Update();
 	void Delete();
