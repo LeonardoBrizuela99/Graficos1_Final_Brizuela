@@ -5,14 +5,16 @@ const float playerSpeed = 1.5f;
 const float attackSpeed = 5.0f;
 
 const int mapW = 13;
-const int mapH = 7;
+const int mapH = 13;
 const float tile = 0.5f;
 const float mapX = -3.25f;
-const float mapY = 1.75f;
+const float mapY = 3.25f;
 
 const int FLOOR = 0;
 const int SOLID = 1;
 const int DESTROYABLE = 2;
+const int WATER = 3;
+const int BASE = 4;
 
 Game::Game()
 {
@@ -22,8 +24,8 @@ Game::Game()
 	leftAnim = nullptr;
 	rightAnim = nullptr;
 	attackAnim = nullptr;
-	dirX = 1;
-	dirY = 0;
+	dirX = 0;
+	dirY = 1;
 	attackActive = false;
 	attackDirX = 0;
 	attackDirY = 0;
@@ -46,19 +48,29 @@ void Game::Start()
 	map->AddTile(336, 0, 16, 16, 400, 256);
 	map->AddTile(256, 16, 16, 16, 400, 256);
 	map->AddTile(256, 0, 16, 16, 400, 256);
+	map->AddTile(256, 32, 16, 16, 400, 256);
+	map->AddTile(304, 32, 16, 16, 400, 256);
 
 	int level[] = {
-		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		1, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1,
-		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0,
+		0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0,
+		0, 2, 0, 2, 0, 2, 1, 2, 0, 2, 0, 2, 0,
+		0, 2, 0, 2, 0, 0, 0, 0, 0, 2, 0, 2, 0,
+		0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0,
+		1, 0, 2, 2, 0, 0, 0, 0, 0, 2, 2, 0, 1,
+		0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0,
+		0, 2, 0, 2, 0, 2, 2, 2, 0, 2, 0, 2, 0,
+		0, 2, 0, 2, 0, 0, 0, 0, 0, 2, 0, 2, 0,
+		0, 2, 0, 2, 3, 3, 0, 3, 3, 2, 0, 2, 0,
+		0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 2, 4, 2, 0, 0, 0, 0, 0 }; 
 	map->SetMap(level, mapW, mapH, tile, mapX, mapY);
 
 	map->SetWalkable(SOLID, false);
 	map->SetWalkable(DESTROYABLE, false);
+	map->SetWalkable(WATER, false);
+	map->SetWalkable(BASE, false);
 
 	player = Sprite(atlas);
 
@@ -71,9 +83,9 @@ void Game::Start()
 	rightAnim = new Animation();
 	rightAnim->AddFrame(96, 240, 16, 16, 400, 256, 0.0002f, 2);
 
-	player.SetAnimation(rightAnim);
+	player.SetAnimation(upAnim);
 	player.Scale(tile, tile, 1.0f);
-	player.SetPosition(-1.0f, 0.0f, 0.0f);
+	player.SetPosition(-1.0f, -3.0f, 0.0f);
 
 	attack = Sprite(atlas);
 	attackAnim = new Animation();
@@ -86,7 +98,7 @@ void Game::Start()
 	targetAnim->AddFrame(192, 240, 16, 16, 400, 256, 0.0002f, 2);
 	target.SetAnimation(targetAnim);
 	target.Scale(tile, tile, 1.0f);
-	target.SetPosition(2.0f, 0.0f, 0.0f);
+	target.SetPosition(0.0f, 3.0f, 0.0f);
 
 	explosion = Sprite(atlas);
 	explosionAnim = new Animation();
