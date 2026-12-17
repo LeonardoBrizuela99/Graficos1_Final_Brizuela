@@ -14,6 +14,7 @@ private:
 	Animation* rightAnim;
 	float dirX;
 	float dirY;
+	bool playerAlive;
 
 	Sprite attack;
 	Animation* attackUpAnim;

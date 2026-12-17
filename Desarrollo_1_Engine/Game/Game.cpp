@@ -30,6 +30,7 @@ Game::Game()
 	attackRightAnim = nullptr;
 	dirX = 0;
 	dirY = 1;
+	playerAlive = true;
 	attackActive = false;
 	attackDirX = 0;
 	attackDirY = 0;
@@ -198,8 +199,24 @@ void Game::Update()
 			player.SetPosition(prevX, prevY, 0.0f);
 		}
 
+		float px = player.GetPositionX();
+		float py = player.GetPositionY();
+		float tx = target.GetPositionX();
+		float ty = target.GetPositionY();
+
+		if (targetAlive &&
+			px > tx - 0.4f && px < tx + 0.4f &&
+			py > ty - 0.4f && py < ty + 0.4f)
+		{
+			playerAlive = false;
+			finished = true;
+			won = false;
+			Explode(px, py);
+			
+		}
+
 		bool actionDown = GetKey(32);
-		if (actionDown && !actionWasDown && !attackActive)
+		if (actionDown && !actionWasDown && !attackActive && playerAlive)
 		{
 			attackActive = true;
 			attackDirX = dirX;
@@ -260,11 +277,8 @@ void Game::Update()
 				finished = true;
 				won = false;
 				Explode(ax, ay);
-				std::cout << "PERDISTE" << std::endl;
+			
 			}
-
-			float tx = target.GetPositionX();
-			float ty = target.GetPositionY();
 
 			if (attackActive && targetAlive &&
 				ax > tx - tile / 2 && ax < tx + tile / 2 &&
@@ -275,7 +289,7 @@ void Game::Update()
 				finished = true;
 				won = true;
 				Explode(tx, ty);
-				std::cout << "GANASTE" << std::endl;
+
 			}
 		}
 
@@ -305,11 +319,14 @@ void Game::Update()
 		attack.Draw();
 	}
 
-	player.Draw();
+	if (playerAlive)
+	{
+		player.Draw();
+	}
 
 	if (explosionTime > 0)
 	{
-		explosion.Draw();
+		explosion.Draw(); 
 	}
 }
 
