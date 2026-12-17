@@ -16,7 +16,10 @@ private:
 	float dirY;
 
 	Sprite attack;
-	Animation* attackAnim;
+	Animation* attackUpAnim;
+	Animation* attackDownAnim;
+	Animation* attackLeftAnim;
+	Animation* attackRightAnim;
 	bool attackActive;
 	float attackDirX;
 	float attackDirY;

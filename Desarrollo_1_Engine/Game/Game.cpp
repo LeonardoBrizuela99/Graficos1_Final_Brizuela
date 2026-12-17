@@ -24,7 +24,10 @@ Game::Game()
 	downAnim = nullptr;
 	leftAnim = nullptr;
 	rightAnim = nullptr;
-	attackAnim = nullptr;
+	attackUpAnim = nullptr;
+	attackDownAnim = nullptr;
+	attackLeftAnim = nullptr;
+	attackRightAnim = nullptr;
 	dirX = 0;
 	dirY = 1;
 	attackActive = false;
@@ -91,9 +94,15 @@ void Game::Start()
 	player.SetPosition(-1.0f, -3.0f, 0.0f);
 
 	attack = Sprite(atlas);
-	attackAnim = new Animation();
-	attackAnim->AddFrame(323, 150, 3, 4, 400, 256, 0.001f, 1);
-	attack.SetAnimation(attackAnim);
+	attackUpAnim = new Animation();
+	attackUpAnim->AddFrame(323, 150, 3, 4, 400, 256, 0.001f, 1);
+	attackLeftAnim = new Animation();
+	attackLeftAnim->AddFrame(330, 151, 4, 3, 400, 256, 0.001f, 1);
+	attackDownAnim = new Animation();
+	attackDownAnim->AddFrame(339, 150, 3, 4, 400, 256, 0.001f, 1);
+	attackRightAnim = new Animation();
+	attackRightAnim->AddFrame(346, 151, 4, 3, 400, 256, 0.001f, 1);
+	attack.SetAnimation(attackUpAnim);
 	attack.Scale(0.1f, 0.13f, 1.0f);
 
 	target = Sprite(atlas);
@@ -196,6 +205,27 @@ void Game::Update()
 			attackDirX = dirX;
 			attackDirY = dirY;
 			attack.SetPosition(player.GetPositionX(), player.GetPositionY(), 0.0f);
+
+			if (dirY > 0)
+			{
+				attack.SetAnimation(attackUpAnim);
+				attack.Scale(0.1f, 0.13f, 1.0f);
+			}
+			else if (dirY < 0)
+			{
+				attack.SetAnimation(attackDownAnim);
+				attack.Scale(0.1f, 0.13f, 1.0f);
+			}
+			else if (dirX < 0)
+			{
+				attack.SetAnimation(attackLeftAnim);
+				attack.Scale(0.13f, 0.1f, 1.0f);
+			}
+			else
+			{
+				attack.SetAnimation(attackRightAnim);
+				attack.Scale(0.13f, 0.1f, 1.0f);
+			}
 		}
 		actionWasDown = actionDown;
 
@@ -230,7 +260,7 @@ void Game::Update()
 				finished = true;
 				won = false;
 				Explode(ax, ay);
-				std::cout << "GAME OVER" << std::endl;
+				std::cout << "PERDISTE" << std::endl;
 			}
 
 			float tx = target.GetPositionX();
@@ -245,7 +275,7 @@ void Game::Update()
 				finished = true;
 				won = true;
 				Explode(tx, ty);
-				std::cout << "YOU WON" << std::endl;
+				std::cout << "GANASTE" << std::endl;
 			}
 		}
 
@@ -301,9 +331,21 @@ void Game::Delete()
 	{
 		delete rightAnim;
 	}
-	if (attackAnim)
+	if (attackUpAnim)
 	{
-		delete attackAnim;
+		delete attackUpAnim;
+	}
+	if (attackDownAnim)
+	{
+		delete attackDownAnim;
+	}
+	if (attackLeftAnim)
+	{
+		delete attackLeftAnim;
+	}
+	if (attackRightAnim)
+	{
+		delete attackRightAnim;
 	}
 	if (targetAnim)
 	{
