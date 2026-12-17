@@ -12,6 +12,7 @@ const float mapY = 1.75f;
 
 const int FLOOR = 0;
 const int SOLID = 1;
+const int DESTROYABLE = 2;
 
 Game::Game()
 {
@@ -42,18 +43,20 @@ void Game::Start()
 	map = new TileMap(atlas, 16, 16);
 	map->AddTile(336, 0, 16, 16, 400, 256);
 	map->AddTile(256, 16, 16, 16, 400, 256);
+	map->AddTile(256, 0, 16, 16, 400, 256);
 
 	int level[] = {
 		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1,
+		1, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1,
 		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 	map->SetMap(level, mapW, mapH, tile, mapX, mapY);
-
+    
 	map->SetWalkable(SOLID, false);
+	map->SetWalkable(DESTROYABLE, false);
 
 	player = Sprite(atlas);
 
@@ -82,6 +85,25 @@ void Game::Start()
 	target.SetAnimation(targetAnim);
 	target.Scale(tile, tile, 1.0f);
 	target.SetPosition(2.0f, 0.0f, 0.0f);
+}
+
+int Game::GetColumn(float x)
+{
+    
+	if (x < mapX)
+	{
+		return -1;
+	}
+	return (int)((x - mapX) / tile);
+}
+
+int Game::GetRow(float y)
+{
+	if (y > mapY)
+	{
+		return -1;
+	}
+	return (int)((mapY - y) / tile);
 }
 
 void Game::Update()
@@ -142,7 +164,20 @@ void Game::Update()
 		float ay = attack.GetPositionY() + attackDirY * attackSpeed * Timer::GetDeltaTime();
 		attack.SetPosition(ax, ay, 0.0f);
 
-		if (map->CheckCollision(ax, ay, 0.1f, 0.1f))
+		int column = GetColumn(ax);
+		int row = GetRow(ay);
+		Tile* t = map->GetTile(column, row);
+
+		if (t == nullptr)
+		{
+			attackActive = false;
+		}
+		else if (t->id == DESTROYABLE)
+		{
+			map->SetTile(column, row, FLOOR);
+			attackActive = false;
+		}
+		else if (t->id == SOLID)
 		{
 			attackActive = false;
 		}

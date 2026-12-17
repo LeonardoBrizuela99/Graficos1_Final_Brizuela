@@ -30,6 +30,9 @@ private:
 	void Update();
 	void Delete();
 
+	int GetColumn(float x);
+	int GetRow(float y);
+
 public:
 	Game();
 	void Play();
