@@ -36,6 +36,7 @@ private:
 
 	int GetColumn(float x);
 	int GetRow(float y);
+	bool IsBlocked(float x, float y);
 	void Explode(float x, float y);
 
 public:

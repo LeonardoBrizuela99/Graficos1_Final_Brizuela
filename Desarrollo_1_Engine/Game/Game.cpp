@@ -64,7 +64,7 @@ void Game::Start()
 		0, 2, 0, 2, 0, 0, 0, 0, 0, 2, 0, 2, 0,
 		0, 2, 0, 2, 3, 3, 0, 3, 3, 2, 0, 2, 0,
 		0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 2, 4, 2, 0, 0, 0, 0, 0 }; 
+		0, 0, 0, 0, 0, 2, 4, 2, 0, 0, 0, 0, 0 };
 	map->SetMap(level, mapW, mapH, tile, mapX, mapY);
 
 	map->SetWalkable(SOLID, false);
@@ -125,6 +125,16 @@ int Game::GetRow(float y)
 	return (int)((mapY - y) / tile);
 }
 
+bool Game::IsBlocked(float x, float y)
+{
+	if (x - 0.2f < mapX || x + 0.2f > mapX + mapW * tile ||
+		y + 0.2f > mapY || y - 0.2f < mapY - mapH * tile)
+	{
+		return true;
+	}
+	return map->CheckCollision(x, y, 0.4f, 0.4f);
+}
+
 void Game::Explode(float x, float y)
 {
 	explosion.SetPosition(x, y, 0.0f);
@@ -169,7 +179,7 @@ void Game::Update()
 		player.SetPosition(prevX + move, prevY, 0.0f);
 	}
 
-	if (map->CheckCollision(player.GetPositionX(), player.GetPositionY(), 0.4f, 0.4f))
+	if (IsBlocked(player.GetPositionX(), player.GetPositionY()))
 	{
 		player.SetPosition(prevX, prevY, 0.0f);
 	}
