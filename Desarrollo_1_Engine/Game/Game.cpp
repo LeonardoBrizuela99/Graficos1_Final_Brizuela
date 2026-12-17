@@ -30,6 +30,8 @@ Game::Game()
 	actionWasDown = false;
 	targetAnim = nullptr;
 	targetAlive = true;
+	explosionAnim = nullptr;
+	explosionTime = 0;
 }
 
 void Game::Play()
@@ -54,7 +56,7 @@ void Game::Start()
 		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 	map->SetMap(level, mapW, mapH, tile, mapX, mapY);
-    
+
 	map->SetWalkable(SOLID, false);
 	map->SetWalkable(DESTROYABLE, false);
 
@@ -85,11 +87,16 @@ void Game::Start()
 	target.SetAnimation(targetAnim);
 	target.Scale(tile, tile, 1.0f);
 	target.SetPosition(2.0f, 0.0f, 0.0f);
+
+	explosion = Sprite(atlas);
+	explosionAnim = new Animation();
+	explosionAnim->AddFrame(256, 112, 16, 16, 400, 256, 0.0003f, 3);
+	explosion.SetAnimation(explosionAnim);
+	explosion.Scale(tile, tile, 1.0f);
 }
 
 int Game::GetColumn(float x)
 {
-    
 	if (x < mapX)
 	{
 		return -1;
@@ -104,6 +111,13 @@ int Game::GetRow(float y)
 		return -1;
 	}
 	return (int)((mapY - y) / tile);
+}
+
+void Game::Explode(float x, float y)
+{
+	explosion.SetPosition(x, y, 0.0f);
+	explosionAnim->currentTime = 0;
+	explosionTime = 0.3f;
 }
 
 void Game::Update()
@@ -176,10 +190,12 @@ void Game::Update()
 		{
 			map->SetTile(column, row, FLOOR);
 			attackActive = false;
+			Explode(ax, ay);
 		}
 		else if (t->id == SOLID)
 		{
 			attackActive = false;
+			Explode(ax, ay);
 		}
 
 		float tx = target.GetPositionX();
@@ -191,12 +207,19 @@ void Game::Update()
 		{
 			targetAlive = false;
 			attackActive = false;
+			Explode(tx, ty);
 		}
 	}
 
 	if (targetAlive)
 	{
 		target.Update();
+	}
+
+	if (explosionTime > 0)
+	{
+		explosion.Update();
+		explosionTime -= Timer::GetDeltaTime();
 	}
 
 	player.Update();
@@ -214,6 +237,11 @@ void Game::Update()
 	}
 
 	player.Draw();
+
+	if (explosionTime > 0)
+	{
+		explosion.Draw();
+	}
 }
 
 void Game::Delete()
@@ -241,6 +269,10 @@ void Game::Delete()
 	if (targetAnim)
 	{
 		delete targetAnim;
+	}
+	if (explosionAnim)
+	{
+		delete explosionAnim;
 	}
 	if (map)
 	{

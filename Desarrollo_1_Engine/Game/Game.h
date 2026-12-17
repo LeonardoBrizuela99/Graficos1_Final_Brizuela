@@ -26,12 +26,17 @@ private:
 	Animation* targetAnim;
 	bool targetAlive;
 
+	Sprite explosion;
+	Animation* explosionAnim;
+	float explosionTime;
+
 	void Start();
 	void Update();
 	void Delete();
 
 	int GetColumn(float x);
 	int GetRow(float y);
+	void Explode(float x, float y);
 
 public:
 	Game();
