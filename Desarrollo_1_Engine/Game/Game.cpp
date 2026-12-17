@@ -16,6 +16,7 @@ const int SOLID = 1;
 const int DESTROYABLE = 2;
 const int WATER = 3;
 const int BASE = 4;
+const int FLAG = 5;
 
 Game::Game()
 {
@@ -51,12 +52,15 @@ void Game::Play()
 
 void Game::Start()
 {
+	CameraMove(0.0f, 0.0f, 9.0f);
+
 	map = new TileMap(atlas, 16, 16);
 	map->AddTile(336, 0, 16, 16, 400, 256);
 	map->AddTile(256, 16, 16, 16, 400, 256);
 	map->AddTile(256, 0, 16, 16, 400, 256);
 	map->AddTile(256, 32, 16, 16, 400, 256);
 	map->AddTile(304, 32, 16, 16, 400, 256);
+	map->AddTile(320, 32, 16, 16, 400, 256);
 
 	int level[] = {
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -78,6 +82,7 @@ void Game::Start()
 	map->SetWalkable(DESTROYABLE, false);
 	map->SetWalkable(WATER, false);
 	map->SetWalkable(BASE, false);
+	map->SetWalkable(FLAG, false);
 
 	player = Sprite(atlas);
 
@@ -157,8 +162,7 @@ void Game::Explode(float x, float y)
 
 void Game::Update()
 {
-	CameraMove(0.0f, 0.0f, 9.0f);
-
+	
 	if (!finished)
 	{
 		float prevX = player.GetPositionX();
@@ -273,6 +277,7 @@ void Game::Update()
 			}
 			else if (t->id == BASE)
 			{
+				map->SetTile(column, row, FLAG);
 				attackActive = false;
 				finished = true;
 				won = false;

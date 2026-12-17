@@ -53,7 +53,10 @@ int TileMap::AddTile(float xTile, float yTile, float widthTile, float heightTile
 	frame.coords[0].U = xTile / textureWidth;
 	frame.coords[0].V = vBottom;
 
-	frame.coords[1].U = (xTile + widthTile) / textureWidth;
+	//frame.coords[1].U = (xTile + widthTile) / textureWidth;
+	//frame.coords[1].V = vBottom;
+
+	frame.coords[1].U = (xTile + tileHeight) / textureWidth;
 	frame.coords[1].V = vBottom;
 
 	frame.coords[2].U = xTile / textureWidth;
