@@ -1,233 +1,128 @@
 #include "Game.h"
 
+const char* atlas = "Res/Sprites/battlecity.png";
+const float playerSpeed = 1.5f;
+
+
+const int mapW = 13;
+const int mapH = 7;
+const float tile = 0.5f;
+const float mapX = -1.75f;
+const float mapY = 1.75f;
+
+const int FLOOR = 0;
+const int SOLID = 1;
+
 Game::Game()
 {
-	downAnim = nullptr;
-	idleDownAnim = nullptr;
-	leftAnim = nullptr;
-	idleLeftAnim = nullptr;
-	idleRightAnim = nullptr;
-	rightAnim = nullptr;
-	upAnim = nullptr;
-	idleUpAnim = nullptr;
 	map = nullptr;
-
-	/*shape = Shape(ShapeType::Triangle);
-	squareAuto = Shape(ShapeType::Square);*/
-
+	upAnim = nullptr;
+	downAnim = nullptr;
+	leftAnim = nullptr;
+	rightAnim = nullptr;
 }
-
 void Game::Play()
 {
-	EngineInit(800, 600, "Padoru Season");
+	EngineInit(800, 600, "Battle City");
 	UpdateEngine();
 }
 
-enum State
-{
-	Sleft, Sright, Sup, Sdown
-};
-
-State linkState = Sdown;
-
 void Game::Start()
 {
-	/*shape.SetPosition(1.0f, 0.0f, 0.0f);
-	squareAuto.SetPosition(1.0f, 0.0f, 0.0f);*/
 
-	padoru = Sprite("Res/Sprites/padoru.png");
-	test = Sprite("Res/Sprites/R.png");
-	link = Sprite("Res/Sprites/link.png");
-
-	test.SetPosition(-0.5f, 0.0f, -1.0f);
-	test.Scale(1.0f, 1.0f, 1.0f);
-
-	padoru.SetPosition(-0.5f, 0.0f, -1.0f);
-	padoru.Scale(1.0f, 1.0f, 1.0f);
-
-	padoru.canCollision = true;
-	link.canCollision = true;
-
-	padoru.weight = 2;
-	link.strength = 1;
-
-	rightAnim = new Animation();
-	rightAnim->AddFrame(0, 0, 96, 104, 961, 831, 0.001, 10);
-	upAnim = new Animation();
-	upAnim->AddFrame(0, 103, 96, 104, 961, 831, 0.001, 10);
-	leftAnim = new Animation();
-	leftAnim->AddFrame(2, 208, 96, 102, 961, 831, 0.001, 10);
-	downAnim = new Animation();
-	downAnim->AddFrame(2, 312, 96, 102, 961, 831, 0.001, 10);
-	idleRightAnim = new Animation();
-	idleRightAnim->AddFrame(2, 415, 96, 102, 961, 831, 0.007, 3);
-	idleUpAnim = new Animation();
-	idleUpAnim->AddFrame(2, 517, 96, 102, 961, 831, 0.007, 1);
-	idleLeftAnim = new Animation();
-	idleLeftAnim->AddFrame(2, 620, 96, 102, 961, 831, 0.007, 3);
-	idleDownAnim = new Animation();
-	idleDownAnim->AddFrame(2, 723, 96, 102, 961, 831, 0.007, 3);
-
-	link.SetAnimation(idleDownAnim);
-	link.SetPosition(0.5f, 0.0f, -1.0f);   //arranca sobre la madera, que es caminable
-	//link.Scale(1.0f, 1.0f, 1.0f);
-
-	//tilemap con recorte automatico
-	///map = new TileMap("Res/Sprites/atlas.png", 32, 32);
-	//map->SliceAtlas();
-	/*int level[] = {
-		 0,  1,  1,  1,  1,  1,  1,  2,
-		 8,  9,  9,  9,  9,  9,  9, 10,
-		 8,  9,  9, 13, -1,  9,  9, 10,
-		 8,  9,  9,  9,  9,  9,  9, 10,
-		16, 17, 17, 17, 17, 17, 17, 18
-	};*/
-	//map->SetMap(level, 8, 5, 1.0f, -4.0f, 2.5f);
-
-	//tilemap seleccionando cada partes especificas del png
-	map = new TileMap("Res/Sprites/atlas_pueblo.png", 32, 32);
-	map->AddTile(0, 0, 204, 204, 2048, 2048);       //0 madera
-	map->AddTile(810, 10, 180, 180, 2048, 2048);    //1 pasto
-	map->AddTile(1650, 10, 200, 200, 2048, 2048);   //2 piedra
-	map->AddTile(1440, 0, 195, 195, 2048, 2048);    //3 camino
-	map->AddTile(1040, 620, 180, 180, 2048, 2048);  //4 ladrillo
+	map = new TileMap(atlas, 16, 16);
+	map->AddTile(336, 0, 16, 16, 400, 256);
+	map->AddTile(256, 16, 16, 16, 400, 256);
 
 	int level[] = {
-		2, 2, 2, 2, 2, 2, 2, 2,
-		2, 1, 1, 3, 3, 1, 1, 2,
-		2, 1, 0, 0, 0, 0, 1, 2,
-		2, 1, 1, 3, 3, 1, 1, 2,
-		2, 4, 4, 4, 4, 4, 4, 2 };
-	map->SetMap(level, 8, 5, 1.0f, -4.0f, 2.5f);
+		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+		1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1,
+		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+	map->SetMap(level, mapW, mapH, tile, mapX, mapY);
 
-	//tiles que no se pueden pisar
-	map->SetWalkable(2, false);   //piedra
-	map->SetWalkable(4, false);   //ladrillo
+	map->SetWalkable(SOLID, false);
+	player = Sprite(atlas);
 
+	upAnim = new Animation();
+	upAnim->AddFrame(0, 240, 16, 16, 400, 256, 0.0002f, 2);
+	leftAnim = new Animation();
+	leftAnim->AddFrame(32, 240, 16, 16, 400, 256, 0.0002f, 2);
+	downAnim = new Animation();
+	downAnim->AddFrame(64, 240, 16, 16, 400, 256, 0.0002f, 2);
+	rightAnim = new Animation();
+	rightAnim->AddFrame(96, 240, 16, 16, 400, 256, 0.0002f, 2);
+
+	player.SetAnimation(rightAnim);
+	player.Scale(tile, tile, 1.0f);
+	player.SetPosition(-1.0f, 0.0f, 0.0f);
 }
-
-float rotation = 0.0f;
-float cameraX = 0.1f;
-float cameraY = 0.1f;
-float cameraZ = 8.0f;
-
-const float valueModif = 0.01f;
-
-float testX = -0.5f;
 
 void Game::Update()
 {
-	//rotation += 0.001;
-	////shape.Rotate(0, 0, a);
-	///*shape.Scale(0.1 + a, 1, 1);
-	//shape.SetPosition(-1 + a, 0, 0);
-	//squareAuto.Draw();*/
+	CameraMove(0.0f, 0.0f, 9.0f);
 
-	CameraMove(cameraX, cameraY, cameraZ);
+	float prevX = player.GetPositionX();
+	float prevY = player.GetPositionY();
+	float move = playerSpeed * Timer::GetDeltaTime();
 
-	//squareAuto.Rotate(0.0f, 0.0f, 0.0f + a);
-
-	//squareAuto.Draw();
-	//shape.Draw();
-
-	Input(KEYCODE_Z, cameraX, -valueModif);
-	Input(KEYCODE_X, cameraY, -valueModif);
-	Input(KEYCODE_C, cameraZ, -valueModif);
-
-	Input(KEYCODE_V, cameraX, valueModif);
-	Input(KEYCODE_B, cameraY, valueModif);
-	Input(KEYCODE_N, cameraZ, valueModif);
-
-	Input(KEYCODE_1, testX, valueModif);
-
-	link.Rotate(0, 0, rotation);
-
-	//guardamos donde estaba el player(en este caso link) antes de moverse
-	float prevX = link.GetPositionX();
-	float prevY = link.GetPositionY();
-
-	if (GetKey(KEYCODE_A))
-	{
-		linkState = Sleft;
-		link.SetAnimation(leftAnim);
-		link.SetPosition(link.GetPositionX() - 0.001f, link.GetPositionY(), link.GetPositionZ());
-	}
-	else if (linkState == Sleft)
-	{
-		link.SetAnimation(idleLeftAnim);
-	}
-
-	if (GetKey(KEYCODE_D))
-	{
-		linkState = Sright;
-		link.SetAnimation(rightAnim);
-		link.SetPosition(link.GetPositionX() + 0.001f, link.GetPositionY(), link.GetPositionZ());
-	}
-	else if (linkState == Sright)
-	{
-		link.SetAnimation(idleRightAnim);
-	}
 
 	if (GetKey(KEYCODE_W))
 	{
-		linkState = Sup;
-		link.SetAnimation(upAnim);
-		link.SetPosition(link.GetPositionX(), link.GetPositionY() + 0.001f, link.GetPositionZ());
+		player.SetAnimation(upAnim);
+		player.SetPosition(prevX, prevY + move, 0.0f);
 	}
-	else if (linkState == Sup)
+	else if (GetKey(KEYCODE_S))
 	{
-		link.SetAnimation(idleUpAnim);
+		player.SetAnimation(downAnim);
+		player.SetPosition(prevX, prevY - move, 0.0f);
 	}
-
-	if (GetKey(KEYCODE_S))
+	else if (GetKey(KEYCODE_A))
 	{
-		linkState = Sdown;
-		link.SetAnimation(downAnim);
-		link.SetPosition(link.GetPositionX(), link.GetPositionY() - 0.001f, link.GetPositionZ());
+		player.SetAnimation(leftAnim);
+		player.SetPosition(prevX - move, prevY, 0.0f);
 	}
-	else if (linkState == Sdown)
+	else if (GetKey(KEYCODE_D))
 	{
-		link.SetAnimation(idleDownAnim);
+		player.SetAnimation(rightAnim);
+		player.SetPosition(prevX + move, prevY, 0.0f);
 	}
 
-	//si el player pisa un tile que no es caminable, vuelve a donde estaba
-	if (map->CheckCollision(link.GetPositionX(), link.GetPositionY(), 0.8f, 0.8f))
-		link.SetPosition(prevX, prevY, link.GetPositionZ());
+	if (map->CheckCollision(player.GetPositionX(), player.GetPositionY(), 0.4f, 0.4f))
+	{
+		player.SetPosition(prevX, prevY, 0.0f);
+	}
 
-	test.SetPosition(testX, 0.0f, -1.0f);
+	player.Update();
 
-	//link.Rotate(0, 0, a);
 
 	map->Draw();
-
-	test.Draw();
-	padoru.Draw();
-
-	link.CheckCollisionAABB(padoru);
-	link.Update();
-	link.Draw();
-
-}
-
-bool Game::Input(int keycode, float& variable, float modif)
-{
-	if (GetKey(keycode))
-	{
-		variable += modif;
-		return true;
-	}
-	return false;
+	player.Draw();
 }
 
 void Game::Delete()
 {
-	if (rightAnim) delete rightAnim;
-	if (leftAnim) delete leftAnim;
-	if (upAnim) delete upAnim;
-	if (downAnim) delete downAnim;
-	if (idleRightAnim) delete idleRightAnim;
-	if (idleUpAnim) delete idleUpAnim;
-	if (idleLeftAnim) delete idleLeftAnim;
-	if (idleDownAnim) delete idleDownAnim;
-	if (map) delete map;
+	if (upAnim)
+	{
+		delete upAnim;
+	}
+	if (downAnim)
+	{
+		delete downAnim;
+	}
+	if (leftAnim)
+	{
+		delete leftAnim;
+	}
+	if (rightAnim)
+	{
+		delete rightAnim;
+	}
+	if (map)
+	{
+		delete map;
+	}
 }

@@ -1,31 +1,21 @@
 #include "GraphicsEngine/BaseGame.h"
 #include "GraphicsEngine/Animation.h"
-#include "GraphicsEngine/TileMap.h"
+#include "GraphicsEngine/TileMap.h"  
 
 class Game : public BaseGame
 {
 private:
-	//Shape shape;
-	//Shape squareAuto;
-	Sprite padoru;
-	Sprite test;
-	Sprite link;
+	TileMap* map;
 
-	void Update();
-	bool Input(int keycode, float& variable, float modif);
-	void Start();
-	void Delete();
-
-	Animation* leftAnim;
-	Animation* rightAnim;
+	Sprite player;
 	Animation* upAnim;
 	Animation* downAnim;
-	Animation* idleRightAnim;
-	Animation* idleUpAnim;
-	Animation* idleLeftAnim;
-	Animation* idleDownAnim;
+	Animation* leftAnim;
+	Animation* rightAnim;
 
-	TileMap* map;
+	void Start();
+	void Update();
+	void Delete();
 
 public:
 	Game();
